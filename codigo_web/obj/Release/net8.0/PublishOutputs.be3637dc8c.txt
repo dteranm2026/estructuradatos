@@ -1,0 +1,9 @@
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\BankQueueSimuladorBlazor.exe
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\Data\clientes_2000.csv
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\Data\clientes_demo.csv
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\Data\clientes_saturacion_preferente.csv
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\Data\clientes_sin_preferente.csv
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\BankQueueSimuladorBlazor.dll
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\BankQueueSimuladorBlazor.deps.json
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\BankQueueSimuladorBlazor.runtimeconfig.json
+D:\Personal\Maestria\Autonoma\Estructura de Datos\proyecto\codigo_web\obj\Release\net8.0\PubTmp\Out\BankQueueSimuladorBlazor.pdb

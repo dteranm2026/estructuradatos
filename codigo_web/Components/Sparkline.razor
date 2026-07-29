@@ -1,0 +1,46 @@
+@* Mini-gráfico de línea (SVG real) para ver la evolución del TME en el tiempo. *@
+
+<div class="sparkline-row">
+    <span class="sparkline-label" style="color:@Color">@Titulo</span>
+    <svg viewBox="0 0 200 40" class="sparkline" preserveAspectRatio="none">
+        @if (Valores.Count >= 2)
+        {
+            <polyline points="@Puntos" fill="none" stroke="@Color" stroke-width="2" />
+        }
+    </svg>
+    <span class="sparkline-valor">@FormatoTiempo(UltimoValorComoTimeSpan)</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<double> Valores { get; set; } = Array.Empty<double>();
+    [Parameter] public string Color { get; set; } = "#888888";
+
+    private TimeSpan UltimoValorComoTimeSpan =>
+        Valores.Count > 0 ? TimeSpan.FromSeconds(Valores[^1]) : TimeSpan.Zero;
+
+    private static string FormatoTiempo(TimeSpan t) =>
+        t.TotalHours >= 1 ? t.ToString(@"hh\:mm\:ss") : t.ToString(@"mm\:ss");
+
+    /// <summary>Convierte la serie de valores (segundos de TME) en puntos SVG normalizados.</summary>
+    private string Puntos
+    {
+        get
+        {
+            if (Valores.Count < 2) return "";
+
+            const double ancho = 200, alto = 36;
+            double max = Math.Max(Valores.Max(), 0.001);
+            double pasoX = ancho / (Valores.Count - 1);
+
+            var partes = new List<string>(Valores.Count);
+            for (int i = 0; i < Valores.Count; i++)
+            {
+                double x = i * pasoX;
+                double y = alto - (Valores[i] / max * alto);
+                partes.Add(FormattableString.Invariant($"{x:F1},{y:F1}"));
+            }
+            return string.Join(" ", partes);
+        }
+    }
+}

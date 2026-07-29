@@ -1,0 +1,228 @@
+{
+  "Version": 1,
+  "Hash": "wXcKCPqAVMiZDsDGyNFO/SA78rQDXiizCPJjrCHo1dU=",
+  "Source": "BankQueueSimuladorBlazor",
+  "BasePath": "_content/BankQueueSimuladorBlazor",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "BankQueueSimuladorBlazor\\wwwroot",
+      "Source": "BankQueueSimuladorBlazor",
+      "ContentRoot": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\",
+      "BasePath": "_content/BankQueueSimuladorBlazor",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\css\\app.css",
+      "SourceId": "BankQueueSimuladorBlazor",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\",
+      "BasePath": "_content/BankQueueSimuladorBlazor",
+      "RelativePath": "css/app#[.{fingerprint}]?.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "Fingerprint": "88wphl8p7x",
+      "Integrity": "mKvyY6+gxHDbdw9utrO3sBEnPzd0o+76slsRUwlnOlU=",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\app.css"
+    },
+    {
+      "Identity": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\js\\interop.js",
+      "SourceId": "BankQueueSimuladorBlazor",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\",
+      "BasePath": "_content/BankQueueSimuladorBlazor",
+      "RelativePath": "js/interop#[.{fingerprint}]?.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "Fingerprint": "xsuxq10gye",
+      "Integrity": "MRiLl4sDmVc7F4qC/Gs9UTE3+zupQ1onwVFkjzsmIRw=",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\interop.js"
+    }
+  ],
+  "Endpoints": [
+    {
+      "Route": "css/app.88wphl8p7x.css",
+      "AssetFile": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\css\\app.css",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "7999"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/css"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"mKvyY6+gxHDbdw9utrO3sBEnPzd0o+76slsRUwlnOlU=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Tue, 28 Jul 2026 23:29:19 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "88wphl8p7x"
+        },
+        {
+          "Name": "label",
+          "Value": "css/app.css"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-mKvyY6+gxHDbdw9utrO3sBEnPzd0o+76slsRUwlnOlU="
+        }
+      ]
+    },
+    {
+      "Route": "css/app.css",
+      "AssetFile": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\css\\app.css",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "7999"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/css"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"mKvyY6+gxHDbdw9utrO3sBEnPzd0o+76slsRUwlnOlU=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Tue, 28 Jul 2026 23:29:19 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "no-cache"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "integrity",
+          "Value": "sha256-mKvyY6+gxHDbdw9utrO3sBEnPzd0o+76slsRUwlnOlU="
+        }
+      ]
+    },
+    {
+      "Route": "js/interop.js",
+      "AssetFile": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\js\\interop.js",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "606"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/javascript"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"MRiLl4sDmVc7F4qC/Gs9UTE3+zupQ1onwVFkjzsmIRw=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Tue, 28 Jul 2026 23:29:19 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "no-cache"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "integrity",
+          "Value": "sha256-MRiLl4sDmVc7F4qC/Gs9UTE3+zupQ1onwVFkjzsmIRw="
+        }
+      ]
+    },
+    {
+      "Route": "js/interop.xsuxq10gye.js",
+      "AssetFile": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\wwwroot\\js\\interop.js",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "606"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/javascript"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"MRiLl4sDmVc7F4qC/Gs9UTE3+zupQ1onwVFkjzsmIRw=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Tue, 28 Jul 2026 23:29:19 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "xsuxq10gye"
+        },
+        {
+          "Name": "label",
+          "Value": "js/interop.js"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-MRiLl4sDmVc7F4qC/Gs9UTE3+zupQ1onwVFkjzsmIRw="
+        }
+      ]
+    }
+  ]
+}

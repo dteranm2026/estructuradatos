@@ -1,0 +1,188 @@
+@page "/reportes"
+@implements IDisposable
+@using System.Globalization
+@inject SimulacionEstado Estado
+@inject IJSRuntime JS
+
+<PageTitle>Reportería · Simulador de Colas de Banco</PageTitle>
+
+<div class="app-shell">
+    <header class="topbar">
+        <h1>📊 Reportería</h1>
+        <div class="topbar-controls">
+            <button class="btn btn-primary" @onclick="ExportarCsv" disabled="@(Estado.Engine is null)">
+                ⬇ Exportar reporte (CSV)
+            </button>
+        </div>
+    </header>
+
+    @if (Estado.Engine is null)
+    {
+        <p class="cargando">No hay ninguna simulación activa todavía. Ve al <a href="/">Dashboard</a> para iniciar una.</p>
+    }
+    else
+    {
+        var engine = Estado.Engine;
+        var totalAtendidos = Math.Max(engine.TotalClientesAtendidos, 1); // evitar división por 0 al calcular %
+
+        <section class="tarjetas-resumen">
+            <div class="tarjeta">
+                <span class="tarjeta-valor">@engine.TotalClientesCargados</span>
+                <span class="tarjeta-label">Clientes cargados</span>
+            </div>
+            <div class="tarjeta">
+                <span class="tarjeta-valor">@engine.TotalClientesAtendidos</span>
+                <span class="tarjeta-label">Clientes atendidos</span>
+            </div>
+            <div class="tarjeta">
+                <span class="tarjeta-valor">@UiHelpers.FormatoTiempo(engine.TiempoTranscurrido)</span>
+                <span class="tarjeta-label">Tiempo simulado transcurrido</span>
+            </div>
+            <div class="tarjeta">
+                <span class="tarjeta-valor">@(engine.Cajas.Count(c => c.Estado != EstadoCaja.FueraDeServicio)) / @(engine.Cajas.Count)</span>
+                <span class="tarjeta-label">Cajas activas / totales</span>
+            </div>
+            <div class="tarjeta">
+                <span class="tarjeta-valor">@(engine.Dispatcher.RatioX):1</span>
+                <span class="tarjeta-label">Ratio de equidad configurado</span>
+            </div>
+        </section>
+
+        <section class="grid-mid">
+            <div class="panel">
+                <h2>Detalle por Categoría</h2>
+                <table class="tme-tabla">
+                    <thead>
+                        <tr><th>Categoría</th><th>TME</th><th>Espera máx.</th><th>Atendidos</th><th>% del total</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cat in new[] { Categoria.Preferente, Categoria.Prioritaria, Categoria.General })
+                        {
+                            var s = engine.Estadisticas[cat];
+                            var pctTotal = 100.0 * s.ClientesAtendidos / totalAtendidos;
+                            <tr>
+                                <td style="color:@UiHelpers.Color(cat)">@UiHelpers.Icono(cat) @cat</td>
+                                <td>@UiHelpers.FormatoTiempo(s.TME)</td>
+                                <td>@UiHelpers.FormatoTiempo(s.EsperaMaxima)</td>
+                                <td>@s.ClientesAtendidos</td>
+                                <td>
+                                    <div class="util-bar mini">
+                                        <div class="util-fill" style="width:@(pctTotal.ToString("0.0", CultureInfo.InvariantCulture))%; background:@UiHelpers.Color(cat)"></div>
+                                    </div>
+                                    @pctTotal.ToString("0.0")%
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <h3>Evolución del TME (histórico visible)</h3>
+                <Sparkline Titulo="Preferente" Valores="engine.HistorialTmePreferente" Color="#d4af37" />
+                <Sparkline Titulo="Prioritaria" Valores="engine.HistorialTmePrioritaria" Color="#4aa3df" />
+                <Sparkline Titulo="General" Valores="engine.HistorialTmeGeneral" Color="#9aa0a6" />
+            </div>
+
+            <div class="panel">
+                <h2>Detalle por Caja</h2>
+                <table class="tme-tabla">
+                    <thead>
+                        <tr><th>Caja</th><th>Estado</th><th>Atendidos</th><th>Tiempo activo</th><th>% Utilización</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var caja in engine.Cajas)
+                        {
+                            var pct = caja.PorcentajeUtilizacion(engine.TiempoTranscurrido);
+                            <tr>
+                                <td>Caja @caja.Id</td>
+                                <td>@UiHelpers.IconoEstado(caja.Estado) @caja.Estado</td>
+                                <td>@caja.ClientesAtendidos</td>
+                                <td>@UiHelpers.FormatoTiempo(caja.TiempoActivoAcumulado)</td>
+                                <td>
+                                    <div class="util-bar mini">
+                                        <div class="util-fill @(caja.Estado == EstadoCaja.FueraDeServicio ? "fuera" : "")"
+                                             style="width:@(pct.ToString("0.0", CultureInfo.InvariantCulture))%"></div>
+                                    </div>
+                                    @pct.ToString("0.0")%
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <h3>Configuración activa</h3>
+                <ul class="config-lista">
+                    <li>CSV en uso: <code>@System.IO.Path.GetFileName(Estado.RutaCsvActual)</code></li>
+                    <li>Asignación dinámica de cajas: @(Estado.ModoDinamico ? "Activada" : "Desactivada")</li>
+                    <li>Velocidad de simulación: @Estado.VelocidadTick.TotalSeconds.ToString("0") s simulados/tick</li>
+                    <li>Estado: @(Estado.Pausado ? "Pausado" : "En vivo")</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="alertas-panel @(Estado.Alertas.Count > 0 ? "activo" : "")">
+            @if (Estado.Alertas.Count == 0)
+            {
+                <p>✅ Sin alertas registradas al momento de este reporte.</p>
+            }
+            else
+            {
+                <h3>⚠ Alertas activas (@Estado.Alertas.Count)</h3>
+                <ul>
+                    @foreach (var a in Estado.Alertas)
+                    {
+                        <li>@a</li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Estado.OnCambio += ManejarCambio;
+    }
+
+    private void ManejarCambio() => InvokeAsync(StateHasChanged);
+
+    private async Task ExportarCsv()
+    {
+        var engine = Estado.Engine;
+        if (engine is null) return;
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== Reporte de Simulación de Colas de Banco ===");
+        sb.AppendLine($"CSV,{System.IO.Path.GetFileName(Estado.RutaCsvActual)}");
+        sb.AppendLine($"TiempoSimuladoTranscurrido,{engine.TiempoTranscurrido.TotalMinutes:F1} min");
+        sb.AppendLine($"ClientesCargados,{engine.TotalClientesCargados}");
+        sb.AppendLine($"ClientesAtendidos,{engine.TotalClientesAtendidos}");
+        sb.AppendLine();
+
+        sb.AppendLine("Categoria,TME_seg,EsperaMax_seg,ClientesAtendidos");
+        foreach (var cat in new[] { Categoria.Preferente, Categoria.Prioritaria, Categoria.General })
+        {
+            var s = engine.Estadisticas[cat];
+            sb.AppendLine(string.Join(",", cat, s.TME.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture),
+                s.EsperaMaxima.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture), s.ClientesAtendidos));
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("Caja,Estado,ClientesAtendidos,TiempoActivo_seg,UtilizacionPct");
+        foreach (var caja in engine.Cajas)
+        {
+            var pct = caja.PorcentajeUtilizacion(engine.TiempoTranscurrido);
+            sb.AppendLine(string.Join(",", caja.Id, caja.Estado, caja.ClientesAtendidos,
+                caja.TiempoActivoAcumulado.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture),
+                pct.ToString("F1", CultureInfo.InvariantCulture)));
+        }
+
+        var nombreArchivo = $"reporte_simulacion_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+        await JS.InvokeVoidAsync("descargarArchivo", nombreArchivo, sb.ToString());
+    }
+
+    public void Dispose()
+    {
+        Estado.OnCambio -= ManejarCambio;
+    }
+}

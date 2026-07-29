@@ -1,0 +1,40 @@
+@* Panel visual de una cola de atención: lista de clientes con su tiempo de espera. *@
+
+<div class="cola-col" style="--color-cola:@Color">
+    <h3>@Icono @Titulo <span class="contador">(@Cola.Cantidad)</span></h3>
+    <div class="cola-lista">
+        @{ int mostrados = 0; }
+        @foreach (var cliente in Cola)
+        {
+            if (mostrados >= 12) { break; }
+            mostrados++;
+            var espera = cliente.TiempoEspera(Reloj);
+            var claseUrgencia = espera.TotalMinutes >= 10 ? "urgencia-alta"
+                : espera.TotalMinutes >= 5 ? "urgencia-media" : "urgencia-baja";
+
+            <div class="cliente-card @claseUrgencia">
+                <span class="cliente-dni">@cliente.DNI</span>
+                <span class="cliente-espera">@FormatoTiempo(espera)</span>
+            </div>
+        }
+        @if (Cola.Cantidad == 0)
+        {
+            <p class="vacio">Sin clientes esperando</p>
+        }
+        else if (Cola.Cantidad > 12)
+        {
+            <p class="vacio">... y @(Cola.Cantidad - 12) más</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string Icono { get; set; } = "";
+    [Parameter, EditorRequired] public ColaSimplementeEnlazada<Cliente> Cola { get; set; } = default!;
+    [Parameter, EditorRequired] public DateTime Reloj { get; set; }
+    [Parameter] public string Color { get; set; } = "#888888";
+
+    private static string FormatoTiempo(TimeSpan t) =>
+        t.TotalHours >= 1 ? t.ToString(@"hh\:mm\:ss") : t.ToString(@"mm\:ss");
+}

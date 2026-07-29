@@ -1,0 +1,28 @@
+﻿<Project>
+  <ItemGroup>
+    <StaticWebAssetEndpoint Include="_content/BankQueueSimuladorBlazor/css/app.88wphl8p7x.css">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"88wphl8p7x"},{"Name":"integrity","Value":"sha256-mKvyY6\u002BgxHDbdw9utrO3sBEnPzd0o\u002B76slsRUwlnOlU="},{"Name":"label","Value":"_content/BankQueueSimuladorBlazor/css/app.css"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"7999"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022mKvyY6\u002BgxHDbdw9utrO3sBEnPzd0o\u002B76slsRUwlnOlU=\u0022"},{"Name":"Last-Modified","Value":"Tue, 28 Jul 2026 23:29:19 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+    <StaticWebAssetEndpoint Include="_content/BankQueueSimuladorBlazor/css/app.css">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\css\app.css'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-mKvyY6\u002BgxHDbdw9utrO3sBEnPzd0o\u002B76slsRUwlnOlU="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"7999"},{"Name":"Content-Type","Value":"text/css"},{"Name":"ETag","Value":"\u0022mKvyY6\u002BgxHDbdw9utrO3sBEnPzd0o\u002B76slsRUwlnOlU=\u0022"},{"Name":"Last-Modified","Value":"Tue, 28 Jul 2026 23:29:19 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+    <StaticWebAssetEndpoint Include="_content/BankQueueSimuladorBlazor/js/interop.js">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\interop.js'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-MRiLl4sDmVc7F4qC/Gs9UTE3\u002BzupQ1onwVFkjzsmIRw="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"606"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u0022MRiLl4sDmVc7F4qC/Gs9UTE3\u002BzupQ1onwVFkjzsmIRw=\u0022"},{"Name":"Last-Modified","Value":"Tue, 28 Jul 2026 23:29:19 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+    <StaticWebAssetEndpoint Include="_content/BankQueueSimuladorBlazor/js/interop.xsuxq10gye.js">
+      <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\interop.js'))</AssetFile>
+      <Selectors><![CDATA[[]]]></Selectors>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"xsuxq10gye"},{"Name":"integrity","Value":"sha256-MRiLl4sDmVc7F4qC/Gs9UTE3\u002BzupQ1onwVFkjzsmIRw="},{"Name":"label","Value":"_content/BankQueueSimuladorBlazor/js/interop.js"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"606"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u0022MRiLl4sDmVc7F4qC/Gs9UTE3\u002BzupQ1onwVFkjzsmIRw=\u0022"},{"Name":"Last-Modified","Value":"Tue, 28 Jul 2026 23:29:19 GMT"}]]]></ResponseHeaders>
+    </StaticWebAssetEndpoint>
+  </ItemGroup>
+</Project>

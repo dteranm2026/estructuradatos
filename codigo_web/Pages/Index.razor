@@ -1,0 +1,279 @@
+@page "/"
+@implements IDisposable
+@using System.Globalization
+@inject SimulacionEstado Estado
+
+<PageTitle>Simulador de Colas de Banco</PageTitle>
+
+<div class="app-shell">
+
+    <header class="topbar">
+        <h1>🏦 Simulador de Colas de Banco</h1>
+        <div class="topbar-controls">
+            <label>
+                CSV:
+                <select @bind="rutaCsvSeleccionada" @bind:after="ReiniciarSimulacion">
+                    @foreach (var csv in csvsDisponibles)
+                    {
+                        <option value="@csv">@System.IO.Path.GetFileName(csv)</option>
+                    }
+                </select>
+            </label>
+
+            <label class="upload-label">
+                📁 Subir CSV propio
+                <InputFile OnChange="OnArchivoSubido" accept=".csv" />
+            </label>
+
+            <label class="chk">
+                <input type="checkbox" @bind="modoDinamico" @bind:after="ReiniciarSimulacion" />
+                Asignación dinámica de cajas
+            </label>
+
+            <button class="btn" @onclick="ReiniciarSimulacion">🔄 Reiniciar</button>
+        </div>
+    </header>
+
+    @if (Estado.MensajeError is not null)
+    {
+        <div class="mensaje-error">⚠ @Estado.MensajeError</div>
+    }
+
+    @if (Estado.Engine is null)
+    {
+        <p class="cargando">Selecciona un CSV para comenzar...</p>
+    }
+    else
+    {
+        var engine = Estado.Engine;
+
+        <section class="controls-bar">
+            <button class="btn btn-primary" @onclick="Estado.TogglePausa">
+                @(Estado.Pausado ? "▶ Reanudar" : "⏸ Pausar")
+            </button>
+            <button class="btn" @onclick="() => Estado.Paso(TimeSpan.FromSeconds(1))">⏭ +1s</button>
+            <button class="btn" @onclick="() => Estado.Paso(TimeSpan.FromMinutes(1))">⏭ +1min</button>
+            <button class="btn btn-warning" @onclick="Estado.InyectarRafaga">🚨 Ráfaga Preferente (+15)</button>
+
+            <label class="velocidad-label">
+                Velocidad: @Estado.VelocidadTick.TotalSeconds.ToString("0") s/tick
+                <input type="range" min="1" max="60" step="1"
+                       value="@Estado.VelocidadTick.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)"
+                       @oninput="OnVelocidadInput" />
+            </label>
+
+            <span class="reloj">🕒 @engine.Reloj.ToString("HH:mm:ss")</span>
+            <span class="contadores">Cargados: @engine.TotalClientesCargados &nbsp;|&nbsp; Atendidos: @engine.TotalClientesAtendidos</span>
+        </section>
+
+        <section class="grid-top">
+            <div class="panel">
+                <h2>Colas de Espera</h2>
+                <div class="colas-grid">
+                    <ColaPanel Titulo="Preferente" Icono="👴" Cola="engine.ColaPreferente" Reloj="engine.Reloj" Color="#d4af37" />
+                    <ColaPanel Titulo="Prioritaria" Icono="🤰" Cola="engine.ColaPrioritaria" Reloj="engine.Reloj" Color="#4aa3df" />
+                    <ColaPanel Titulo="General" Icono="👤" Cola="engine.ColaGeneral" Reloj="engine.Reloj" Color="#9aa0a6" />
+                </div>
+                <p class="equidad-msg @(engine.Dispatcher.ProximoForzadoAGeneral ? "activo" : "")">
+                    @(engine.Dispatcher.ProximoForzadoAGeneral
+                        ? "⚖️ Próximo despacho -> GENERAL (equidad activada)"
+                        : $"Racha alta prioridad: {engine.Dispatcher.ConsecutivasAltaPrioridad}/{engine.Dispatcher.RatioX}")
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>Cajas de Atención</h2>
+                <div class="cajas-grid">
+                    @foreach (var caja in engine.Cajas)
+                    {
+                        var estado = caja.Estado;
+                        var cliente = caja.ClienteActual;
+                        var progresoPct = estado == EstadoCaja.Atendiendo ? caja.PorcentajeProgresoAtencion() : 0.0;
+
+                        <div class="caja-card @EstadoClase(estado)">
+                            <div class="caja-card-header">
+                                <span class="caja-titulo">@UiHelpers.IconoEstado(estado) Caja @caja.Id</span>
+                                <button class="btn btn-small" @onclick="() => Estado.ToggleCaja(caja.Id)">
+                                    @(estado == EstadoCaja.FueraDeServicio ? "Reactivar" : "Sacar de servicio")
+                                </button>
+                            </div>
+
+                            @if (estado == EstadoCaja.Atendiendo && cliente is not null)
+                            {
+                                <div class="cliente-atendido" style="--color-cat:@UiHelpers.Color(cliente.Categoria)">
+                                    <span class="cliente-icono">@UiHelpers.Icono(cliente.Categoria)</span>
+                                    <div class="cliente-datos">
+                                        <span class="cliente-dni-grande">DNI @cliente.DNI</span>
+                                        <span class="cliente-meta">@cliente.Edad años · @cliente.Categoria</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width:@(progresoPct.ToString("0.0", CultureInfo.InvariantCulture))%"></div>
+                                </div>
+                                <span class="progress-label">@progresoPct.ToString("0")% completado — @UiHelpers.FormatoTiempo(caja.TiempoRestante) restante</span>
+                            }
+                            else if (estado == EstadoCaja.FueraDeServicio)
+                            {
+                                <p class="caja-vacia">🔴 Fuera de servicio</p>
+                            }
+                            else
+                            {
+                                <p class="caja-vacia">Esperando cliente...</p>
+                            }
+
+                            <p class="caja-footer">Atendidos hoy: @caja.ClientesAtendidos</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="grid-mid">
+            <div class="panel">
+                <h2>Tiempo Medio de Espera (TME)</h2>
+                <table class="tme-tabla">
+                    <thead><tr><th>Categoría</th><th>TME actual</th><th>Máx.</th><th>Atendidos</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:#d4af37">👴 Preferente</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.Preferente].TME)</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.Preferente].EsperaMaxima)</td>
+                            <td>@engine.Estadisticas[Categoria.Preferente].ClientesAtendidos</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#4aa3df">🤰 Prioritaria</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.Prioritaria].TME)</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.Prioritaria].EsperaMaxima)</td>
+                            <td>@engine.Estadisticas[Categoria.Prioritaria].ClientesAtendidos</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#9aa0a6">👤 General</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.General].TME)</td>
+                            <td>@UiHelpers.FormatoTiempo(engine.Estadisticas[Categoria.General].EsperaMaxima)</td>
+                            <td>@engine.Estadisticas[Categoria.General].ClientesAtendidos</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Evolución del TME</h3>
+                <Sparkline Titulo="Preferente" Valores="engine.HistorialTmePreferente" Color="#d4af37" />
+                <Sparkline Titulo="Prioritaria" Valores="engine.HistorialTmePrioritaria" Color="#4aa3df" />
+                <Sparkline Titulo="General" Valores="engine.HistorialTmeGeneral" Color="#9aa0a6" />
+            </div>
+
+            <div class="panel">
+                <h2>Utilización de Cajas</h2>
+                @foreach (var caja in engine.Cajas)
+                {
+                    var pct = caja.PorcentajeUtilizacion(engine.TiempoTranscurrido);
+                    <div class="util-row">
+                        <span class="util-label">Caja @caja.Id</span>
+                        <div class="util-bar">
+                            <div class="util-fill @(caja.Estado == EstadoCaja.FueraDeServicio ? "fuera" : "")"
+                                 style="width:@(pct.ToString("0.0", CultureInfo.InvariantCulture))%"></div>
+                        </div>
+                        <span class="util-pct">@pct.ToString("0.0")%</span>
+                    </div>
+                }
+
+                <p class="link-reportes">📊 Ver más detalle en la pestaña <a href="/reportes">Reportería</a>.</p>
+            </div>
+        </section>
+
+        <section class="alertas-panel @(Estado.Alertas.Count > 0 ? "activo" : "")">
+            @if (Estado.Alertas.Count == 0)
+            {
+                <p>✅ Sin alertas: el sistema opera dentro de parámetros normales.</p>
+            }
+            else
+            {
+                <h3>⚠ Alertas activas (@Estado.Alertas.Count)</h3>
+                <ul>
+                    @foreach (var a in Estado.Alertas)
+                    {
+                        <li>@a</li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private readonly string carpetaDatos = Path.Combine(AppContext.BaseDirectory, "Data");
+    private List<string> csvsDisponibles = new();
+    private string rutaCsvSeleccionada = "";
+    private bool modoDinamico;
+
+    protected override void OnInitialized()
+    {
+        Estado.OnCambio += ManejarCambio;
+
+        if (Directory.Exists(carpetaDatos))
+            csvsDisponibles = Directory.GetFiles(carpetaDatos, "*.csv").OrderBy(f => f).ToList();
+
+        if (Estado.Engine is null)
+        {
+            rutaCsvSeleccionada = csvsDisponibles.FirstOrDefault(f => f.Contains("demo"))
+                                   ?? csvsDisponibles.FirstOrDefault()
+                                   ?? "";
+            if (!string.IsNullOrEmpty(rutaCsvSeleccionada))
+                Estado.Iniciar(rutaCsvSeleccionada, modoDinamico);
+        }
+        else
+        {
+            rutaCsvSeleccionada = Estado.RutaCsvActual;
+            modoDinamico = Estado.ModoDinamico;
+            if (!csvsDisponibles.Contains(rutaCsvSeleccionada)) csvsDisponibles.Insert(0, rutaCsvSeleccionada);
+        }
+    }
+
+    private void ManejarCambio() => InvokeAsync(StateHasChanged);
+
+    private void ReiniciarSimulacion()
+    {
+        if (string.IsNullOrEmpty(rutaCsvSeleccionada)) return;
+        Estado.Iniciar(rutaCsvSeleccionada, modoDinamico);
+    }
+
+    private async Task OnArchivoSubido(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var archivo = e.File;
+            var rutaTemp = Path.Combine(Path.GetTempPath(), $"upload_{Guid.NewGuid():N}.csv");
+
+            await using (var destino = new FileStream(rutaTemp, FileMode.Create))
+            {
+                await archivo.OpenReadStream(maxAllowedSize: 5_000_000).CopyToAsync(destino);
+            }
+
+            if (!csvsDisponibles.Contains(rutaTemp)) csvsDisponibles.Insert(0, rutaTemp);
+            rutaCsvSeleccionada = rutaTemp;
+            ReiniciarSimulacion();
+        }
+        catch (Exception)
+        {
+            // El mensaje de error de carga ya queda reflejado por Estado.Iniciar si el archivo es inválido.
+        }
+    }
+
+    private void OnVelocidadInput(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var segundos))
+            Estado.CambiarVelocidad(TimeSpan.FromSeconds(Math.Max(1, segundos)));
+    }
+
+    private static string EstadoClase(EstadoCaja e) => e switch
+    {
+        EstadoCaja.Atendiendo => "estado-atendiendo",
+        EstadoCaja.Disponible => "estado-disponible",
+        EstadoCaja.FueraDeServicio => "estado-fuera",
+        _ => ""
+    };
+
+    public void Dispose()
+    {
+        Estado.OnCambio -= ManejarCambio;
+    }
+}

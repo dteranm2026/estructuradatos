@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "4tFhG1NL19Y=",
+  "success": true,
+  "projectFilePath": "D:\\Personal\\Maestria\\Autonoma\\Estructura de Datos\\proyecto\\codigo_web\\BankQueueSimuladorBlazor.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\dtenw7\\.nuget\\packages\\microsoft.visualstudio.azure.containers.tools.targets\\1.21.0\\microsoft.visualstudio.azure.containers.tools.targets.1.21.0.nupkg.sha512"
+  ],
+  "logs": []
+}
