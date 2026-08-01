@@ -19,11 +19,11 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Publish
-        run: dotnet publish BankQueueSimuladorBlazor.csproj -c Release -o release --nologo
+        run: dotnet publish BankQueueSolucion.csproj -c Release -o release --nologo
 
       - name: Ajustar base-path para GitHub Pages
         run: |
-          sed -i 's/<base href="\/" \/>/<base href="\/BankQueueSimuladorBlazor\/" \/>/g' release/wwwroot/index.html
+          sed -i 's/<base href="\/" \/>/<base href="\/BankQueueSolucion\/" \/>/g' release/wwwroot/index.html
 
       - name: Agregar .nojekyll
         run: touch release/wwwroot/.nojekyll
