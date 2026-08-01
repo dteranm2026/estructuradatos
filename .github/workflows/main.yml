@@ -1,0 +1,35 @@
+name: Deploy Blazor WASM to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        run: dotnet publish BankQueueSimuladorBlazor.csproj -c Release -o release --nologo
+
+      - name: Ajustar base-path para GitHub Pages
+        run: |
+          sed -i 's/<base href="\/" \/>/<base href="\/BankQueueSimuladorBlazor\/" \/>/g' release/wwwroot/index.html
+
+      - name: Agregar .nojekyll
+        run: touch release/wwwroot/.nojekyll
+
+      - name: Deploy a GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: release/wwwroot
